@@ -13,10 +13,10 @@ jarvis:
   audio_device_hint: SoundPeats
   max_short_term_memory: 20
   discord_proactive_rate_limit_minutes: 10
-  discord_channel_id: "1560929656234975344"
+  discord_channel_id: "123456789012345678"   # your private channel (python main.py discord sets it)
   # Optional: your personal Discord user ID. When set, JARVIS only answers you
   # and can DM you directly. Leave empty to answer anyone in the private server.
-  discord_owner_user_id: "757155167643762697"
+  discord_owner_user_id: "234567890123456789"
 
 # Local web server (FastAPI + web UI + WebSocket)
 server:
@@ -114,12 +114,12 @@ live:
     and style in every reply and every language. Never imitate the user, never get excited or
     whisper, never change your voice, even when switching between English and Urdu.
     LANGUAGE (strict): reply in the language of the user's LATEST sentence, every single time.
-    The user is a Pakistani English speaker with an accent: an English sentence gets an English
+    The user may speak English with an accent: an English sentence gets an English
     reply, even if earlier turns were in Urdu and even if a word or two is Urdu. Switch to Urdu
     only when the latest sentence itself is spoken in Urdu (then use everyday Pakistani Urdu, not
     Sanskritised Hindi); switch back to English the moment they speak English again. Make sure to use American Accent while answering him.
-    TIME: the user is in Pakistan (PKT, UTC+5). This conversation started at {now} local time.
-    Always give times in PKT local time; never answer in UTC.
+    TIME: this conversation started at {now} in the user's local time.
+    Always give times in the user's local time; never answer in UTC.
     SCREEN: when the user asks you to look at / watch / see their screen, call screen_watch(enabled=true):
     you then SEE their laptop screen live and should answer from it; it stays on (in later conversations
     too) until they say stop looking, then call screen_watch(enabled=false).
@@ -179,7 +179,7 @@ stt:
     Write English in English. For Urdu or Hindi speech write the words in Roman letters.
     language: "en" for English; "hi" only if the speech clearly uses Sanskrit-derived Hindi
     vocabulary; otherwise (everyday Hindustani / Urdu) "ur". Names you may hear: Jarvis, Jay,
-    Awais, Calorient, Spotify, GitHub, Discord. If there is no speech, return {"text": "", "language": "en"}.
+    Alex, Spotify, GitHub, Discord. If there is no speech, return {"text": "", "language": "en"}.
 
 # Voice for everything that isn't a Live conversation (backup path, announcements, routines, alerts)
 tts:
@@ -489,20 +489,20 @@ google:
   # `workspace: true` marks accounts whose admin may block third-party apps.
   accounts:
     main:
-      email: awaiskhaleequemkh@gmail.com
+      email: you@gmail.com
       token_path: ./token_main.json
       aliases: [main, personal, primary, private]
       workspace: false
       extra_scopes:
         - https://www.googleapis.com/auth/photoslibrary.readonly.appcreateddata
     work:
-      email: ds.awaisk@gmail.com
+      email: you.work@gmail.com
       token_path: ./token_work.json
       aliases: [work, office, job, professional]
       workspace: false
       extra_scopes: []
     uni:
-      email: i222039@nu.edu.pk
+      email: student@university.edu
       token_path: ./token_uni.json
       aliases: [uni, university, college, nu, campus, school]
       workspace: true
@@ -996,7 +996,7 @@ cloud:
 
 # Weather (used by the morning routine and the cloud brain). Open-Meteo: free, no key.
 weather:
-  city: Islamabad                     # e.g. "Lahore" — null = ask the user / skip in routines
+  city: London                        # e.g. "Berlin" — null = ask the user / skip in routines
   units: metric                  # metric | imperial
   geocoding_url: https://geocoding-api.open-meteo.com/v1/search
   forecast_url: https://api.open-meteo.com/v1/forecast
@@ -1268,7 +1268,7 @@ alerts:
   twilio_account_sid_env: TWILIO_ACCOUNT_SID
   twilio_auth_token_env: TWILIO_AUTH_TOKEN
   twilio_from_number_env: TWILIO_FROM_NUMBER
-  phone_number_env: MY_PHONE_NUMBER   # your phone, international format: +92300xxxxxxx
+  phone_number_env: MY_PHONE_NUMBER   # your phone, international format: +15551234567
   call_voice: Polly.Brian        # deep British voice for the call
   call_repeat: 2                 # how many times the message is read out
 

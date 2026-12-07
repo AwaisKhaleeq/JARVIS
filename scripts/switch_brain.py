@@ -36,7 +36,9 @@ from skills._common import _safe_print  # noqa: E402
 
 def set_brain(config: Config, preset: dict) -> None:
     """Rewrite base_url / model / api_key_env inside the `groq:` block of config.yaml."""
-    path = config.root / "config.yaml"
+    from core.config import config_file_path
+
+    path = config_file_path(config.root)
     text = path.read_text(encoding="utf-8")
     start = re.search(r"(?m)^groq:\s*$", text)
     if not start:

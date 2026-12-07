@@ -399,7 +399,7 @@ class AutomationSkill(Skill):
                 "tools in JARVIS's own browser, acting on the numbered elements; laptop_click / screenshots are "
                 "for desktop apps. POWER_tool (the real mouse + keyboard, any app) only when the user asks for it or as "
                 "the last resort when no other tool fits; give it the whole goal. Calling "
-                "SOMEONE ELSE ('call Afnan', 'video call Ali') = whatsapp_call straight away (a WhatsApp voice call by "
+                "SOMEONE ELSE ('call Emma', 'video call Ali') = whatsapp_call straight away (a WhatsApp voice call by "
                 "default, video only if asked; it asks the user first): no contacts search before it, no asking which "
                 "app; never discord_voice_call for that. If you didn't catch the "
                 "request clearly, ask instead of guessing a tool.")

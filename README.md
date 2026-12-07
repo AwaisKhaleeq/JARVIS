@@ -152,6 +152,7 @@ py -3.11 -m venv .venv
 pip install -r requirements.txt
 
 copy .env.example .env          # add at least GEMINI_API_KEY (free) and DISCORD_BOT_TOKEN
+copy config.yaml config.local.yaml   # your real settings; gitignored, used instead of config.yaml
 python scripts\download_models.py
 python main.py setup            # guided setup
 python main.py                  # start JARVIS → http://localhost:8080
@@ -174,6 +175,8 @@ Step-by-step instructions for each integration (Discord, Google, iCloud, Spotify
 
 Python 3.11 · FastAPI · WebSockets · Gemini API & Gemini Live · Groq · OpenRouter · ChromaDB · OpenWakeWord · faster-whisper · Piper TTS · Windows OCR · easyocr · OpenCV · mss · discord.py · Google APIs · CalDAV / CardDAV / IMAP · Spotipy · Upstash Redis · Railway · loguru
 
-## Secrets
+## Secrets and personal settings
 
 API keys live in `.env` and OAuth tokens in `token_*.json`; both are gitignored, as are `memory/`, `logs/` and `models/`. Use `.env.example` and `cloud/.env.example` as templates.
+
+`config.yaml` in this repo holds **placeholder** values (Discord ids, account emails, city). Put your real ones in `config.local.yaml`: when it exists JARVIS reads it instead, and setup commands (`python main.py discord`, `brain`, the weather tool) write to it. It is gitignored. On a cloud host, set `JARVIS_DISCORD_CHANNEL_ID`, `JARVIS_DISCORD_OWNER_USER_ID` and `JARVIS_WEATHER_CITY` as environment variables instead.

@@ -68,7 +68,9 @@ def _pause(text: str) -> bool:
 
 def _set_config_value(dotted: str, value: str) -> bool:
     """Replace `key: value` for a nested config.yaml key in place (comments preserved)."""
-    path = ROOT / "config.yaml"
+    from core.config import config_file_path
+
+    path = config_file_path(ROOT)
     text = path.read_text(encoding="utf-8")
     section, key = dotted.split(".", 1)
     start = re.search(rf"(?m)^{re.escape(section)}:\s*$", text)

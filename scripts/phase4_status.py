@@ -6,8 +6,8 @@ scripts/phase4_status.py — connection status of every Phase 4 service.
 Prints the same table JARVIS shows at startup:
 
     [JARVIS] Phase 4 skills:
-      Spotify      ✓ connected (Awais)
-      GitHub       ✓ connected (awaiskhaleequemkh)
+      Spotify      ✓ connected (Alex)
+      GitHub       ✓ connected (your-github-user)
       Slack        ✗ not configured (optional)
       Microsoft    ✗ not configured (optional)
 

@@ -94,7 +94,9 @@ def _avatar_data_uri(config: Config) -> str | None:
 
 def update_config_ids(config: Config, channel_id: str, owner_id: str) -> None:
     """Write the channel and owner ids into config.yaml in place (comments are preserved)."""
-    path = config.root / "config.yaml"
+    from core.config import config_file_path
+
+    path = config_file_path(config.root)
     text = path.read_text(encoding="utf-8")
     text, n1 = re.subn(r"(?m)^(\s*discord_channel_id:\s*).*$", rf'\g<1>"{channel_id}"', text, count=1)
     text, n2 = re.subn(r"(?m)^(\s*discord_owner_user_id:\s*)\"?[^\"#\n]*\"?(\s*(#.*)?)$",

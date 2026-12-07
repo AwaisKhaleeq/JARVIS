@@ -21,6 +21,23 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 _MISSING = object()
 
+#: Environment variables that override settings, so real ids never need to be committed.
+_ENV_OVERRIDES = {
+    "JARVIS_DISCORD_CHANNEL_ID": "jarvis.discord_channel_id",
+    "JARVIS_DISCORD_OWNER_USER_ID": "jarvis.discord_owner_user_id",
+    "JARVIS_WEATHER_CITY": "weather.city",
+}
+
+
+def config_file_path(root: Path | None = None) -> Path:
+    """
+    The settings file in use: config.local.yaml (your real values, gitignored) if it
+    exists, else config.yaml (the public template with placeholder values).
+    """
+    root = Path(root) if root else PROJECT_ROOT
+    local = root / "config.local.yaml"
+    return local if local.exists() else root / "config.yaml"
+
 
 class Config:
     """Read-only wrapper around the parsed config.yaml dictionary."""
@@ -113,7 +130,7 @@ def load_config(config_file: str | os.PathLike | None = None) -> Config:
     JARVIS can still start and report the problem in the logs.
     """
     load_dotenv(PROJECT_ROOT / ".env", override=False)
-    config_path = Path(config_file) if config_file else PROJECT_ROOT / "config.yaml"
+    config_path = Path(config_file) if config_file else config_file_path()
     try:
         with open(config_path, "r", encoding="utf-8") as fh:
             data = yaml.safe_load(fh) or {}
@@ -123,4 +140,10 @@ def load_config(config_file: str | os.PathLike | None = None) -> Config:
     except yaml.YAMLError as exc:
         print(f"[JARVIS] config.yaml is invalid YAML: {exc}; using empty config.")
         data = {}
-    return Config(data)
+    config = Config(data)
+    # Personal ids can come from the environment instead of a file (e.g. the cloud host).
+    for env_name, dotted in _ENV_OVERRIDES.items():
+        value = os.getenv(env_name, "").strip()
+        if value:
+            config.set(dotted, value)
+    return config

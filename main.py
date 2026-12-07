@@ -133,7 +133,7 @@ def _print_skill_status(skills: SkillRegistry) -> None:
     Print the startup status table for skills that report one (Phase 4+), e.g.
 
         [JARVIS] Phase 4 skills:
-          Spotify      ✓ connected (Awais)
+          Spotify      ✓ connected (Alex)
           Slack        ✗ not configured (optional)
     """
     try:

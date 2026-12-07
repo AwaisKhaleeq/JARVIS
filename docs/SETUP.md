@@ -330,25 +330,25 @@ and pending tasks. It's cached for 2 minutes (`google.context` in config.yaml).
 
 | Account | Email | Token file | Notes |
 |---|---|---|---|
-| `main` (default) | awaiskhaleequemkh@gmail.com | `token_main.json` | Used whenever no account is named. Only account with Photos. |
-| `work` | ds.awaisk@gmail.com | `token_work.json` | Say "work", "office" or "job". |
-| `uni` | i222039@nu.edu.pk | `token_uni.json` | Workspace account; the university admin may block it (see below). Say "uni", "university" or "campus". |
+| `main` (default) | you@gmail.com | `token_main.json` | Used whenever no account is named. Only account with Photos. |
+| `work` | you.work@gmail.com | `token_work.json` | Say "work", "office" or "job". |
+| `uni` | student@university.edu | `token_uni.json` | Workspace account; the university admin may block it (see below). Say "uni", "university" or "campus". |
 
 Accounts, aliases, scopes and paths all live under `google:` in `config.yaml`. The token files and
 `credentials.json` are gitignored.
 
-### 2.1 Enable the APIs (project `hallowed-pipe-511812-h6`)
+### 2.1 Enable the APIs (project `your-project-id`)
 
 Open each link, check that the **JARVIS** project is selected at the top, and click **Enable**:
 
 | API | Link |
 |---|---|
-| Gmail API | <https://console.cloud.google.com/apis/library/gmail.googleapis.com?project=hallowed-pipe-511812-h6> |
-| Google Calendar API | <https://console.cloud.google.com/apis/library/calendar-json.googleapis.com?project=hallowed-pipe-511812-h6> |
-| Google Drive API | <https://console.cloud.google.com/apis/library/drive.googleapis.com?project=hallowed-pipe-511812-h6> |
-| People API (Contacts) | <https://console.cloud.google.com/apis/library/people.googleapis.com?project=hallowed-pipe-511812-h6> |
-| Google Tasks API | <https://console.cloud.google.com/apis/library/tasks.googleapis.com?project=hallowed-pipe-511812-h6> |
-| Photos Library API | <https://console.cloud.google.com/apis/library/photoslibrary.googleapis.com?project=hallowed-pipe-511812-h6> |
+| Gmail API | <https://console.cloud.google.com/apis/library/gmail.googleapis.com?project=your-project-id> |
+| Google Calendar API | <https://console.cloud.google.com/apis/library/calendar-json.googleapis.com?project=your-project-id> |
+| Google Drive API | <https://console.cloud.google.com/apis/library/drive.googleapis.com?project=your-project-id> |
+| People API (Contacts) | <https://console.cloud.google.com/apis/library/people.googleapis.com?project=your-project-id> |
+| Google Tasks API | <https://console.cloud.google.com/apis/library/tasks.googleapis.com?project=your-project-id> |
+| Photos Library API | <https://console.cloud.google.com/apis/library/photoslibrary.googleapis.com?project=your-project-id> |
 
 If you skip one, JARVIS doesn't crash. The related request returns an error that contains the
 exact link to enable the missing API.
@@ -357,7 +357,7 @@ exact link to enable the missing API.
 
 1. **Google Auth Platform → Branding:** set the app name to `JARVIS` and add your email.
 2. **Audience:** choose user type **External**. Under **Test users**, add **all three** emails:
-   `awaiskhaleequemkh@gmail.com`, `ds.awaisk@gmail.com`, `i222039@nu.edu.pk`.
+   `you@gmail.com`, `you.work@gmail.com`, `student@university.edu`.
    While the app is in **Testing**, only test users can log in.
 3. **Clients → Create client → Application type: Desktop app**, name it `JARVIS Desktop`, and click
    **Download JSON**. Save it as `D:\J.A.R.V.I.S\credentials.json`. (Yours is already in place.)
@@ -372,9 +372,9 @@ exact link to enable the missing API.
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt            # adds google-api-python-client, google-auth-httplib2, google-auth-oauthlib
 
-python scripts\google_login.py main        # browser opens -> pick awaiskhaleequemkh@gmail.com -> Allow
-python scripts\google_login.py work        # pick ds.awaisk@gmail.com
-python scripts\google_login.py uni         # pick i222039@nu.edu.pk
+python scripts\google_login.py main        # browser opens -> pick you@gmail.com -> Allow
+python scripts\google_login.py work        # pick you.work@gmail.com
+python scripts\google_login.py uni         # pick student@university.edu
 python scripts\google_login.py --status    # all three should say "logged in"
 ```
 
@@ -548,8 +548,8 @@ At startup JARVIS prints a status table. You can print the same table any time w
 
 ```
 [JARVIS] Phase 4 skills:
-  Spotify      ✓ connected (Awais)
-  GitHub       ✓ connected (awaiskhaleequemkh)
+  Spotify      ✓ connected (Alex)
+  GitHub       ✓ connected (your-github-user)
   Slack        ✗ not configured (optional)
   Microsoft    ✗ not configured (optional)
 ```
@@ -923,7 +923,7 @@ Discord bots can't ring a phone. Calls go through **Twilio**, which is optional 
 
 - **Discord DM:** install the Discord app on your phone and keep notifications on.
 - **ntfy** (free, loud): install **ntfy** from the Play Store or App Store, tap **+**, and subscribe to the topic in your `.env` (`NTFY_TOPIC`, already generated for you). For alarms that come through Do Not Disturb, allow that for ntfy in your phone's settings.
-- **Phone call:** sign up at <https://www.twilio.com>, verify your own number, and get a Twilio number. Then fill in `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` and `MY_PHONE_NUMBER` (`+92…` format) in `.env`, and in Railway's variables if you use the cloud.
+- **Phone call:** sign up at <https://www.twilio.com>, verify your own number, and get a Twilio number. Then fill in `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` and `MY_PHONE_NUMBER` (`+15551234567` format) in `.env`, and in Railway's variables if you use the cloud.
 - **Test it:** `python scripts\alert_test.py` (add `--critical` to include the call).
 
 "Laptop stopped responding" needs the always-on cloud (README §6.2–6.3), because a dead laptop can't alert anyone itself. Without the cloud, alerts still come from the laptop while it's running.
@@ -990,7 +990,7 @@ All replies and tool results are HTML-escaped in the HUD before display. The HUD
 These rules are enforced in the code. Text from emails, chats, web pages or the screen can't talk JARVIS out of them.
 
 - **A yes must be a separate answer.** "Okay, send Ali 'running late'" gets the details read back. Only a later "yes" sends it; the "okay" at the start of the request doesn't count. A queued "yes" from while the laptop was off never approves anything.
-- **WhatsApp sends to exactly the chat you approved.** If the chat that opens is named differently, nothing is typed and JARVIS asks again with the real name, e.g. "I found 'Sarah', not 'Sara'". Similar names such as "BSCS 2022" and "BSCS 2023", or "Ali" and "Ali Raza", are never mixed up. Only WhatsApp Desktop is used, never a WhatsApp Web tab.
+- **WhatsApp sends to exactly the chat you approved.** If the chat that opens is named differently, nothing is typed and JARVIS asks again with the real name, e.g. "I found 'Sarah', not 'Sara'". Similar names such as "BSCS 2022" and "BSCS 2023", or "Ali" and "John Doe", are never mixed up. Only WhatsApp Desktop is used, never a WhatsApp Web tab.
 - **Files:**
   - JARVIS never creates or edits programs or scripts (`automation.files_executable_extensions`: .exe, .bat, .ps1, .vbs, .lnk…).
   - Opening one asks first, because opening it runs it.
@@ -1078,7 +1078,7 @@ With `voice.engine: live` (the default), a wake word opens one streaming Gemini 
 
 **Echo:** on the headset you can talk over JARVIS. On the laptop's own speakers the mic is muted while JARVIS talks (`live.half_duplex: auto`), because the mic would hear JARVIS and interrupt itself.
 
-**Languages:** spoken Urdu is answered in everyday Pakistani Urdu (tested: "aaj aapke calendar par koi event nahi hai… darja hararat taqreeban 31 degree"), Hindi in Hindi, English in English.
+**Languages:** spoken Urdu is answered in everyday Urdu (tested: "aaj aapke calendar par koi event nahi hai… darja hararat taqreeban 31 degree"), Hindi in Hindi, English in English.
 
 **If Live can't connect** (quota, outage, model unavailable), that request uses the classic path and Live is retried after `live.retry_after_failure_seconds` (5 min). Tested with a non-existent model: it gave up after ~4 s and fell back. Discord calls use Live too (7.4).
 
@@ -1137,17 +1137,17 @@ Say what to click the way it reads on screen, or describe it if it has no text:
 
 ## WhatsApp (7.6, `automation/whatsapp.py`)
 
-"Message Ali Khan on WhatsApp that I'll be late" sends **one** message through the official **WhatsApp Desktop** app, on screen, the way you would. Nothing talks to WhatsApp's servers, logs in through WhatsApp Web, or modifies the app. (Why that matters, and the honest risk picture: WhatsApp's terms forbid bulk and automated messaging; bans come from spam-like patterns and unofficial clients. One reply you approved, at a human pace, through the official app is the lowest-risk case, but nobody can guarantee it.)
+"Message John Smith on WhatsApp that I'll be late" sends **one** message through the official **WhatsApp Desktop** app, on screen, the way you would. Nothing talks to WhatsApp's servers, logs in through WhatsApp Web, or modifies the app. (Why that matters, and the honest risk picture: WhatsApp's terms forbid bulk and automated messaging; bans come from spam-like patterns and unofficial clients. One reply you approved, at a human pace, through the official app is the lowest-risk case, but nobody can guarantee it.)
 
 **House rules, enforced in code** (not just asked of the AI):
 
 | Rule | How it's enforced |
 |---|---|
-| **Read back first** | The first call never sends: JARVIS reads you the exact contact and text ("Send this WhatsApp message to Ali Khan: "I'll be late, sorry!"? Say yes to send it."). It sends only after a later message from you is a clear yes, and only that exact text. |
-| **One at a time, never bulk** | One contact per send (lists like "Ali, Sara" or "everyone" are refused); one send per request; the same text can't go to a different person within 60 min (`automation.whatsapp.broadcast_window_minutes`). |
+| **Read back first** | The first call never sends: JARVIS reads you the exact contact and text ("Send this WhatsApp message to John Smith: "I'll be late, sorry!"? Say yes to send it."). It sends only after a later message from you is a clear yes, and only that exact text. |
+| **One at a time, never bulk** | One contact per send (lists like "John, Sara" or "everyone" are refused); one send per request; the same text can't go to a different person within 60 min (`automation.whatsapp.broadcast_window_minutes`). |
 | **Never auto-reply** | A send needs a request from you (routines and alerts can't send). The general typing tool, Enter key and clicking WhatsApp's Send button refuse to work in WhatsApp, so the rules can't be bypassed. |
 
-**Checked on screen at every step:** the chat is searched; if several chats match ("Ali" → Ali Khan, Ali Raza) JARVIS asks which. It confirms the right chat's header is showing **before typing anything**, and after sending looks for the message in the chat: if it can't see it, it says "unverified, please check" rather than "sent".
+**Checked on screen at every step:** the chat is searched; if several chats match ("John" → John Smith, John Doe) JARVIS asks which. It confirms the right chat's header is showing **before typing anything**, and after sending looks for the message in the chat: if it can't see it, it says "unverified, please check" rather than "sent".
 
 **Tested against a simulated WhatsApp** (no real WhatsApp was touched): no-request send refused; two people refused; the AI's own `confirmed=true` held; after "yes" the exact message sent once; a second send in the same request refused; the same text to another person refused; an ambiguous name asked which; the typing tool refused WhatsApp. **Not yet tested on the real app.**
 
@@ -1160,8 +1160,8 @@ Say what to click the way it reads on screen, or describe it if it has no text:
 ## Fixes: language, time, honesty, shortcuts (after 7.6)
 
 - **Language follows your latest sentence.** Live voice sometimes answered English questions in Roman Urdu: the old instructions mentioned Urdu prominently and your recent (Urdu) history is replayed into each session. Live and text now reply in the language of your **latest** sentence; an English sentence always gets English, even with an accent or after Urdu turns. Tested in Live with an all-Urdu history: English, English, Urdu, English questions → English, English, Urdu, English replies.
-- **Local time in Live.** Live once answered "2:26 PM UTC". It's now told you're in Pakistan (PKT, UTC+5) and the local time the conversation started. Tested: "7:33 PM Pakistani time".
-- **No made-up actions.** Live claimed "I've set your default location to Islamabad" with no tool behind it. Live now may only say something was done when a tool result shows it, and there's a real tool now: `weather_set_default_city` (checks the place exists, saves `weather.city` in config.yaml, takes effect at once). Islamabad is now set.
+- **Local time in Live.** Live once answered "2:26 PM UTC". It's now told the local time the conversation started. Tested: "7:33 PM local time".
+- **No made-up actions.** Live claimed "I've set your default location to London" with no tool behind it. Live now may only say something was done when a tool result shows it, and there's a real tool now: `weather_set_default_city` (checks the place exists, saves `weather.city` in config.yaml, takes effect at once). London is now set.
 - **Desktop / Start-menu shortcuts.** "Open Google Classroom" failed: it's a Chrome web-app shortcut on your OneDrive desktop, not a program. "Open X" now also finds `.lnk` shortcuts on your desktops (yours, OneDrive, Public) and in the Start menu, best match first. Chrome web-app shortcuts open in their own Chrome profile (Classroom's shortcut uses "Profile 30"), i.e. the account that profile is signed into.
 
 ## Fixes from the first live Discord + desktop session
@@ -1175,11 +1175,11 @@ Say what to click the way it reads on screen, or describe it if it has no text:
 
 - **Typing into Chrome / Claude.** JARVIS reported "typed 24 characters" but nothing appeared: to bring a window forward it tapped **Alt**, which in Chrome moves focus to the browser menu, so the paste went there ("I have accidentally opened the menu again"). Focusing now touches nothing if the window is already in front; otherwise it uses Windows' input-attach method, then a zero mouse move, a Shift tap, or minimise+restore, and checks after each. JARVIS never pastes unless the target window is really in front ("I couldn't get X in front, so I didn't type anything"). Tested 3 times from the background: text landed every time.
 - **Minimising.** "Minimize WhatsApp" failed ("no open window"): WhatsApp runs as `WhatsApp.Root.exe`, and minimising had no title fallback. Both fixed.
-- **WhatsApp chat picking.** If the chat you name is already open, JARVIS types there with no search. Search results ignore section headings, message previews and description lines ("ASHI is also in this group"), and the same name listed twice (Chats + Contacts) counts as one person. New `kind`: "message the contact Ashi" looks at people, "message the group …" at groups; the opened chat's header is checked (a group shows its members) and JARVIS stops before typing if it's the wrong kind. Tested on a simulated screen built from the failing one.
+- **WhatsApp chat picking.** If the chat you name is already open, JARVIS types there with no search. Search results ignore section headings, message previews and description lines ("MIA is also in this group"), and the same name listed twice (Chats + Contacts) counts as one person. New `kind`: "message the contact Mia" looks at people, "message the group …" at groups; the opened chat's header is checked (a group shows its members) and JARVIS stops before typing if it's the wrong kind. Tested on a simulated screen built from the failing one.
 - **Watching the screen (Live).** "Look at my screen" now turns on continuous viewing: the screen streams to Gemini Live as images (a frame every 1.5 s while it changes, every 10 s when it doesn't), so it answers from what it actually sees, until you say "stop looking" (it stays on in later conversations too). Password-manager / banking windows are never sent. Tested: it named Netflix in Chrome, described the scene and read the subtitles, then stopped on request. Settings: `live.screen_watch_*`.
 - **One voice.** All Live conversations use Charon, and Live is now told to keep the same pitch, pace, accent and style in every reply and language. The backup voice path, announcements, routines and alerts now also speak as Charon through Gemini's text-to-speech (`tts.engine: gemini`, ~3.5 s per sentence) instead of Piper / the Urdu voice; Piper is used only if Gemini's speech fails.
 
-- **WhatsApp: "couldn't confirm the chat is open" with the chat open.** On a maximised window the chat list ends at x≈427, but JARVIS assumed it ended at 30% of the width (581), so the header name (x=523) was treated as part of the list. The split is now measured from the layout (just past the chat list's widest line), the header is only the top line right of it plus the line under it (so message bubbles near the top aren't mistaken for a group's member list), and WhatsApp's window is read directly (PrintWindow): exact window coordinates, unaffected by popups. Verified read-only on the real window: the open chat was recognised as Ashi's, a contact, and the message box was found.
+- **WhatsApp: "couldn't confirm the chat is open" with the chat open.** On a maximised window the chat list ends at x≈427, but JARVIS assumed it ended at 30% of the width (581), so the header name (x=523) was treated as part of the list. The split is now measured from the layout (just past the chat list's widest line), the header is only the top line right of it plus the line under it (so message bubbles near the top aren't mistaken for a group's member list), and WhatsApp's window is read directly (PrintWindow): exact window coordinates, unaffected by popups. Verified read-only on the real window: the open chat was recognised as Mia's, a contact, and the message box was found.
 
 ## Fixes: the 3rd WhatsApp message, stopping JARVIS mid-sentence
 
@@ -1188,7 +1188,7 @@ Say what to click the way it reads on screen, or describe it if it has no text:
   - **Slow loading.** The chat or the search results were still loading. JARVIS now re-reads the search results and the chat header up to 3 times, 0.8 s apart (`automation.whatsapp.read_attempts` and `retry_wait_seconds`). The name on the result it clicked also counts as a match in the header.
   - **Sending the same message twice.** After your yes, the Live model sometimes asked to send the same message again. A message identical to one just sent to the same chat is now refused as a duplicate. More generally, an approved action that already ran within 2 minutes isn't run again (`tools.recently_done_seconds`).
 
-  If the check still fails, JARVIS now says what it saw: "…The open chat shows 'Ali Khan'." It still never types into a chat it can't confirm. Tested on simulated screens: a slow chat, slow results, the wrong chat staying open, and the chat already open.
+  If the check still fails, JARVIS now says what it saw: "…The open chat shows 'John Smith'." It still never types into a chat it can't confirm. Tested on simulated screens: a slow chat, slow results, the wrong chat staying open, and the chat already open.
 - **Stopping JARVIS with the wake word.** While JARVIS is talking in a Live conversation, the wake word and phrase listeners keep running. Saying "Jarvis", "Hey Jarvis", "Jay" or "Hey Jay" does three things:
   - stops its voice at once;
   - drops the rest of that reply;
@@ -1227,14 +1227,14 @@ JARVIS has to be running for any of this. `python main.py autostart on` starts i
   - `discord_voice_call` now runs only if your request asks to call *you*: "call me", "Discord", "in a call", "mujhe call karo" (`automation.voice_call_ask_pattern`). Otherwise the model is told it wasn't asked. Tested: "OGOE" and "click the call button on WhatsApp" are refused; "call me on Discord" works.
   - The tool description and guidance now say that calling someone else (a WhatsApp voice or video call) means opening that chat and clicking its call button. If the model didn't catch the request, it should ask instead of guessing.
 - **Clicking WhatsApp's call button.** `call`, `voice call` and `video call` were added to `risky_click_words`, so JARVIS reads the click back and waits for your yes before placing a call. The call button is an icon without text, so it's found through the vision fallback (Gemini locates it on a screenshot).
-- **Short chat names.** After JARVIS clicked the search result "Afnan Shahid", the header showed the saved name "Afnan" and the send was refused. A header that is the first word(s) of the result just clicked now counts as a match. A chat that's merely open with a different "Afnan" still doesn't count. Tested on simulated screens.
+- **Short chat names.** After JARVIS clicked the search result "Emma Brown", the header showed the saved name "Emma" and the send was refused. A header that is the first word(s) of the result just clicked now counts as a match. A chat that's merely open with a different "Emma" still doesn't count. Tested on simulated screens.
 
 ## WhatsApp calls (`whatsapp_call`)
 
-"Call Afnan", "ring Ali" and "Afnan ko call karo" now start a **WhatsApp voice call** by default. "Video call Ali" starts a video call. Discord calls are only for calling *you* ("call me", "call me on Discord").
+"Call Emma", "ring John" and "Emma ko call karo" now start a **WhatsApp voice call** by default. "Video call John" starts a video call. Discord calls are only for calling *you* ("call me", "call me on Discord").
 
 How it works:
-1. **Asks first:** "Start a WhatsApp voice call to 'Afnan Shahid'? Say yes to call." Nothing happens without your yes.
+1. **Asks first:** "Start a WhatsApp voice call to 'Emma Brown'? Say yes to call." Nothing happens without your yes.
 2. **Opens the right chat:** the same steps as sending a message (shared `_open_chat`):
    - uses the chat if it's already open, otherwise searches;
    - skips headings and previews;
@@ -1282,7 +1282,7 @@ JARVIS's main page is a live copy of `JARVIS Custom Hood.jpg`. It has the same t
 | Panel | Shows |
 |---|---|
 | Schedule / Mail / Media tabs | The tab buttons on the left. Beside them: **the next 2 upcoming events from all your calendars** (Google main, work and uni, plus iCloud, up to `hud.event_days` = 60 days ahead: title, then day, time and calendar), or unread mail, or now playing |
-| Orbital / spatial scanner | A rotating globe with your location (Islamabad) and the weather |
+| Orbital / spatial scanner | A rotating globe with your weather city (`weather.city`) and the weather |
 | Audio sensory | Mic levels (animated while JARVIS speaks), what's playing |
 | Network | JARVIS and each connection (cyan = up, red = down) |
 

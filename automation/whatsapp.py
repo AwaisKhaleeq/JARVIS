@@ -227,8 +227,8 @@ def _same_chat(a: str, b: str) -> bool:
 def _is_approved_chat(approved: str, opened: str) -> bool:
     """
     Is the chat that actually opened the one you approved? Same name, or WhatsApp's shorter saved name
-    for it ("Afnan" for "Afnan Shahid"), or the same name with an OCR slip of one letter in a long name.
-    NOT a longer / different name ("Ali Raza" for "Ali", "Sarah" for "Sara"): that's asked again.
+    for it ("Emma" for "Emma Brown"), or the same name with an OCR slip of one letter in a long name.
+    NOT a longer / different name ("John Doe" for "Ali", "Sarah" for "Sara"): that's asked again.
     """
     a, o = _base(approved).split(), _base(opened).split()
     if not a or not o:
@@ -303,7 +303,7 @@ def _chat_is_open(lines: list[dict[str, Any]], width: int, height: int, contact:
     header / anywhere in the top bar (OCR). The topmost OCR line isn't always the name: a banner
     above it was read as the header ('uz you navenl Deen…' while DABZ's chat was open).
 
-    strict (deciding to type WITHOUT searching): the exact name only, so an open "Alia", "Ali Raza"
+    strict (deciding to type WITHOUT searching): the exact name only, so an open "Alia", "John Doe"
     or "BSCS 2023" is never taken for "Ali" / "BSCS 2022". When WhatsApp names the chat itself
     (accessibility), that name decides; OCR is only the fallback.
     """
@@ -319,7 +319,7 @@ def _chat_is_open(lines: list[dict[str, Any]], width: int, height: int, contact:
 
 def _header_is_short_name(header: list[dict[str, Any]], clicked: str) -> bool:
     """
-    After clicking the result 'Afnan Shahid', WhatsApp's header may show the shorter saved name 'Afnan':
+    After clicking the result 'Emma Brown', WhatsApp's header may show the shorter saved name 'Emma':
     the header's words are the first words of the clicked name. Only used for the result just clicked.
     """
     want = _norm(clicked).split()
@@ -345,7 +345,7 @@ def _header_kind(header: list[dict[str, Any]], contact: str) -> str:
 def _pick_result(results: list[dict[str, Any]], contact: str, kind: str) -> dict[str, Any] | str:
     """
     The search result for `contact`: section headings, message previews and description lines
-    ("ASHI is also in this group") are ignored; the same name listed twice (Chats and Contacts)
+    ("MIA is also in this group") are ignored; the same name listed twice (Chats and Contacts)
     is one person; kind "contact" prefers the Contacts section, "group" the Groups/Chats ones.
     Returns the line to click, or the reason (str) nobody / several match.
     """
@@ -362,7 +362,7 @@ def _pick_result(results: list[dict[str, Any]], contact: str, kind: str) -> dict
         words, want = _norm(name).split(), _norm(contact).split()
         if (score < 0.85 and want and words[:len(want)] == want and len(words) <= len(want) + 2
                 and not set(words) & {"is", "also", "in", "this", "group", "the", "you", "and", "are", "was"}):
-            score = 0.86  # "Ali" -> "Ali Khan": a name that starts with it (not a description sentence)
+            score = 0.86  # "Ali" -> "John Smith": a name that starts with it (not a description sentence)
         if score >= float(CFG.get("whatsapp.name_match", 0.85)):
             items.append({"line": line, "name": _norm(name), "section": section, "score": score})
     if not items:

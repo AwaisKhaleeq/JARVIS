@@ -41,3 +41,6 @@ venv/
 Thumbs.db
 .vscode/
 .idea/
+
+# Your real settings (personal ids, emails, city). config.yaml is the public template.
+config.local.yaml

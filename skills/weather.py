@@ -91,6 +91,7 @@ def get_weather(city: str | None = None) -> dict[str, Any] | None:
 
     return {
         "city": place.get("name"), "country": place.get("country"),
+        "latitude": place.get("latitude"), "longitude": place.get("longitude"),
         "temperature": current.get("temperature_2m"), "feels_like": current.get("apparent_temperature"),
         "humidity": current.get("relative_humidity_2m"), "wind": current.get("wind_speed_10m"),
         # weather_code 0 means "clear sky", so test for None rather than truthiness.

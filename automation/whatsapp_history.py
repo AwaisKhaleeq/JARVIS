@@ -277,7 +277,7 @@ def search(query: str, chat: str = "", since: str = "", until: str = "", max_res
 
         words = re.findall(r"\w+", str(chat).lower())
         exact = [c for c in chats if re.findall(r"\w+", c.lower()) == words]
-        # whole words in order ("Ali" -> "Ali Raza"), never inside another word ("Alina", "Khalid")
+        # whole words in order ("Ali" -> "John Doe"), never inside another word ("Alina", "Khalid")
         by_words = [c for c in chats if words and " ".join(words) in " ".join(re.findall(r"\w+", c.lower()))
                     and re.search(rf"\b{re.escape(' '.join(words))}\b", " ".join(re.findall(r"\w+", c.lower())))]
         if exact:

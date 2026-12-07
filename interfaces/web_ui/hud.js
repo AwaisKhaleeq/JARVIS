@@ -207,7 +207,7 @@
     $("alData").textContent = `DATA-ACTIVITY: ${S.tools} TOOLS`;
     $("ctopLeft").innerHTML = `SOURCE: <b>${esc((d.status_source || "-").toUpperCase())}</b><br>LAST TOOL: <b>${esc((S.lastTool || "-").toUpperCase())}</b><br>`
       + `LAST REPLY: <b>${esc(S.lastReply || "-")}</b><br>MODE: <b>${esc((d.voice?.mode || "off").replace("_", " ").toUpperCase())}</b>`;
-    $("ctopRight").innerHTML = `SYSTEM TIME<br><b>PKT ${hms()}</b><br>UPTIME ${dur(s.uptime_seconds || 0)}<br>BACKUPS ${d.brain?.backups ?? 0}`;
+    $("ctopRight").innerHTML = `SYSTEM TIME<br><b>LOCAL ${hms()}</b><br>UPTIME ${dur(s.uptime_seconds || 0)}<br>BACKUPS ${d.brain?.backups ?? 0}`;
     const scr = d.screen || {};
     $("radarText").innerHTML = `VISION ${scr.active ? "<b>ACTIVE</b>" : "STANDBY"}<br>FEED ${scr.active ? "<b>LIVE</b>" : "OFF"}<br>${esc((scr.reason || "idle").replace(/_/g, " ").toUpperCase())}<br>LOCK ${s.locked ? "<b>YES</b>" : "NO"}<br>FOCUS ${esc((scr.app || "-").toUpperCase())}`;
     $("stageLeft").innerHTML = `⊡ voice ${d.voice?.ready ? "nominal" : "offline"}<br>⊟ wake word ${esc(d.voice?.wake_word || "jarvis")}`;
@@ -224,7 +224,9 @@
     $("tabMedia").textContent = w.music?.playing ? "MEDIA · PLAYING" : "MEDIA";
     renderTab();
     const wx = w.weather;
-    $("globeWx").innerHTML = wx ? `<b>${esc((wx.city || "").toUpperCase())}</b> 33.7°N 73.0°E<br>${Math.round(wx.temperature)}°C ${esc((wx.conditions || "").toUpperCase())}<br>H ${Math.round(wx.today_high)}° L ${Math.round(wx.today_low)}° · HUM ${wx.humidity}%` : "";
+    if (wx && wx.latitude != null && wx.longitude != null) HOME = [wx.latitude, wx.longitude];
+    const coords = HOME ? `${Math.abs(HOME[0]).toFixed(1)}°${HOME[0] >= 0 ? "N" : "S"} ${Math.abs(HOME[1]).toFixed(1)}°${HOME[1] >= 0 ? "E" : "W"}` : "";
+    $("globeWx").innerHTML = wx ? `<b>${esc((wx.city || "").toUpperCase())}</b> ${coords}<br>${Math.round(wx.temperature)}°C ${esc((wx.conditions || "").toUpperCase())}<br>H ${Math.round(wx.today_high)}° L ${Math.round(wx.today_low)}° · HUM ${wx.humidity}%` : "";
     $("audioText").innerHTML = w.music?.playing ? `♪ <b>${esc(w.music.name)}</b> — ${esc(w.music.artists)}` : "";
     trace(`<span class="k">SYSTEM</span>.CPU = ${Math.round(s.cpu ?? 0)}; <span class="k">MEM</span> = ${s.ram}; <span class="k">GPU</span> = ${s.gpu ?? "null"}; <span class="k">NET</span> = ${kbs(s.net_down_kbs ?? 0)}/${kbs(s.net_up_kbs ?? 0)};`);
   }
@@ -301,7 +303,7 @@
   ];
   const CELLS = [];
   LAND.forEach((ranges, r) => ranges.forEach(([a, b]) => { for (let c = a; c <= b; c++) CELLS.push([90 - r * 5 - 2.5, -180 + c * 5 + 2.5]); }));
-  const HOME = [33.7, 73.0];  // Islamabad
+  let HOME = null;  // [lat, lon] of the weather city (weather.city in config), set when weather loads
 
   // ------------------------------------------------------------------ drawing: frame
   function drawFrame() {
@@ -599,8 +601,8 @@
       if (q.vis > 0.05) { ctx.globalAlpha = 0.3 + q.vis * 0.6; ctx.fillRect(cx + q.x * R - 1, cy - q.y * R - 1, 2.2, 2.2); }
     }
     ctx.globalAlpha = 1;
-    // home marker (Islamabad)
-    const hm = project(HOME[0], HOME[1], lon0, tilt);
+    // home marker (the weather city)
+    const hm = HOME ? project(HOME[0], HOME[1], lon0, tilt) : { vis: 0 };
     if (hm.vis > 0) {
       const x = cx + hm.x * R, y = cy - hm.y * R, pulse = (t / 900) % 1;
       ctx.strokeStyle = C.orange; ctx.globalAlpha = 1 - pulse; ctx.lineWidth = 1.5;

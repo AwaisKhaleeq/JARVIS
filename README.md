@@ -34,7 +34,7 @@ All numbers were **measured on the development laptop** (i5-1135G7, CPU only, ho
 
 | Path | Before / alternative | JARVIS | Gain |
 |---|---|---|---|
-| Voice: end of your sentence → first spoken word | Classic STT → LLM → TTS: **~2.5–3.5 s** | Gemini Live: **~1.1 s** (plain answer), **~2–2.4 s** when a tool runs | **~2.5–3× faster** |
+| Voice: end of your sentence → first spoken word | Classic STT → LLM → TTS: **~2.5–3.5 s** | Gemini Live: **~0.85 s** (plain answer), **~2–2.4 s** when a tool runs | **~2.5–3× faster** |
 | Discord call: JARVIS speaks after you join | – | **~1 s** | – |
 | Brain reply while the primary model was overloaded (503) | Single model with SDK retries: **47–120 s** | Fallback chain: **median ~2.1 s** | **~20–50× faster** |
 | Next request after a broken primary model is rested | – | **0.82 s** | – |

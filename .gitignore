@@ -1,0 +1,43 @@
+# Secrets
+.env
+credentials.json
+token_main.json
+token_work.json
+token_uni.json
+token_spotify.json
+token_microsoft.json
+token_*.json
+cloud/.env
+.env.*
+!.env.example
+cloud/.env.*
+!cloud/.env.example
+client_secret*.json
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Runtime data
+logs/*
+!logs/.gitkeep
+memory/
+models/*
+!models/.gitkeep
+*.sqlite3
+*.db
+whatsapp_exports/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.venv-cloud/
+venv/
+*.egg-info/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

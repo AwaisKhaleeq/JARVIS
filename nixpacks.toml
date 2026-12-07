@@ -1,0 +1,10 @@
+# nixpacks.toml — Railway build recipe for the JARVIS cloud layer (Phase 6A).
+# Nixpacks would otherwise install the ROOT requirements.txt (the laptop's: torch,
+# easyocr, transformers ... several GB). The cloud only needs cloud/requirements.txt.
+providers = ["python"]
+
+[phases.install]
+cmds = ["python -m venv --copies /opt/venv && . /opt/venv/bin/activate && pip install --no-cache-dir -r cloud/requirements.txt"]
+
+[start]
+cmd = "python cloud/main.py"

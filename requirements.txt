@@ -1,0 +1,96 @@
+# JARVIS Phase 1 dependencies — tested with Python 3.11 on Windows 11.
+# Install with:  pip install -r requirements.txt
+
+# --- Server -------------------------------------------------------------
+fastapi>=0.143       # 0.143+: JSON routes refuse bodies without a JSON content type (blocks cross-site form posts)
+uvicorn[standard]>=0.29
+websockets>=12.0
+
+# --- Brain (Groq via the OpenAI-compatible API) ------------------------
+openai>=1.30
+groq>=0.9            # official Groq SDK, kept available for future features
+
+# --- Memory -------------------------------------------------------------
+chromadb>=0.5
+
+# --- Voice --------------------------------------------------------------
+openwakeword>=0.6
+faster-whisper>=1.0
+piper-tts>=1.2
+pyaudio>=0.2.14
+sounddevice>=0.4.6
+numpy>=1.24,<3
+
+# --- Discord ------------------------------------------------------------
+discord.py[voice]>=2.7   # [voice] = PyNaCl + davey (voice calls)
+discord-ext-voice-recv>=0.5.2a179  # hear you on calls (two-way)
+
+# --- Phase 2: Google (Gmail, Calendar, Drive, Photos, Contacts, Tasks) ---
+google-api-python-client>=2.100
+google-auth-httplib2>=0.2
+google-auth-oauthlib>=1.2
+
+# --- Phase 3: Apple iCloud (Mail = stdlib imaplib/smtplib) --------------
+caldav>=1.3
+vobject>=0.9.6
+requests>=2.31
+
+# --- Phase 4: productivity & dev tools ------------------------------------
+spotipy>=2.24
+PyGithub>=2.3
+slack-sdk>=3.27
+msal>=1.28
+
+# --- Phase 5: screen vision ---------------------------------------------
+# PyTorch: install the CPU build FIRST (smaller, no CUDA) — see README Phase 5:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+torch>=2.2
+torchvision>=0.17
+mss>=9.0
+easyocr>=1.7
+transformers>=4.51,<5  # moondream2 (2025-06-21) breaks on transformers 5.x ("all_tied_weights_keys")
+accelerate>=0.30
+Pillow>=12.3
+# OpenCV: the *headless* build provides cv2 without GUI DLLs. Don't also install
+# opencv-python — two cv2 packages in one environment break each other.
+opencv-python-headless>=4.8
+
+# --- Phase 6A: cloud link (laptop side) ---------------------------------
+upstash-redis>=1.1
+requests>=2.31
+# (The cloud itself installs cloud/requirements.txt — see nixpacks.toml.)
+
+# --- Phase 6B: laptop automation (Windows) ------------------------------
+psutil>=5.9
+pywin32>=306; sys_platform == "win32"
+pycaw>=20240210; sys_platform == "win32"
+comtypes>=1.2; sys_platform == "win32"
+screen-brightness-control>=0.20; sys_platform == "win32"
+send2trash>=1.8
+watchdog>=3.0
+pyautogui>=0.9.54
+pypdf>=6.0                      # laptop_read_file: text of PDFs (6.x: fixes for crafted-PDF crashes)
+python-docx>=1.1                # laptop_read_file: text of Word documents
+
+# --- Config / logging ---------------------------------------------------
+python-dotenv>=1.0
+pyyaml>=6.0
+loguru>=0.7
+
+# Fast screen text (Windows built-in OCR)
+winrt-runtime
+winrt-Windows.Media.Ocr
+winrt-Windows.Graphics.Imaging
+winrt-Windows.Storage.Streams
+winrt-Windows.Globalization
+winrt-Windows.Foundation
+winrt-Windows.Foundation.Collections
+winrt-Windows.Media.Control       # play/pause YouTube, Netflix, Spotify ... by name
+
+# Urdu / Hindi spoken replies (Microsoft neural voices)
+edge-tts>=7
+
+# Gemini Live voice mode
+google-genai>=1.20
+playwright>=1.48             # JARVIS's own browser (automation/agent_browser.py); drives installed Chrome, no browser download
+scipy>=1.11                # audio resampling for Discord calls and TTS (was only installed indirectly)

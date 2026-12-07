@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<!--
+  interfaces/web_ui/index.html — JARVIS chat interface (markup + styles).
+
+  Served by FastAPI at http://localhost:8080/. All behaviour lives in app.js,
+  which connects to the /ws WebSocket for streaming replies and live status.
+  Layout: header (status orb + subsystem indicators), scrolling chat with
+  bubbles (each JARVIS reply has a collapsible "memory context" debug panel),
+  and a composer with send, hold-to-talk and stop-speaking buttons.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JARVIS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050506;
+      --panel: #0d0d10;
+      --panel-2: #141419;
+      --line: #23232b;
+      --text: #e8e8ee;
+      --muted: #8a8a96;
+      --red: #ff2b2b;
+      --red-dim: #8f1717;
+      --red-glow: rgba(255, 43, 43, 0.35);
+      --amber: #ffb02e;
+      --ok: #3ddc84;
+      --font-display: "Orbitron", "Segoe UI", sans-serif;
+      --font-body: "Rajdhani", "Segoe UI", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      background:
+        radial-gradient(1200px 600px at 50% -10%, rgba(255, 43, 43, 0.08), transparent 60%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0 1px, transparent 1px 3px),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 17px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ---------------------------------------------------------- header */
+    header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(20, 5, 5, 0.9), rgba(5, 5, 6, 0.9));
+      flex-shrink: 0;
+    }
+    .orb {
+      position: relative;
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: grid; place-items: center;
+    }
+    .orb::before, .orb::after {
+      content: ""; position: absolute; inset: 0; border-radius: 50%;
+    }
+    .orb::before { border: 2px solid var(--red-dim); }
+    .orb::after {
+      inset: 12px;
+      background: radial-gradient(circle, #ff8080 0%, var(--red) 35%, var(--red-dim) 75%);
+      box-shadow: 0 0 18px var(--red-glow);
+      opacity: 0.55;
+      transition: opacity .3s, transform .3s;
+    }
+    .orb .ring {
+      position: absolute; inset: 4px; border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: var(--red);
+      opacity: 0;
+    }
+    .orb .bars { position: relative; z-index: 2; display: none; gap: 2px; align-items: center; height: 16px; }
+    .orb .bars span { width: 3px; background: #fff; border-radius: 2px; animation: bar 0.9s ease-in-out infinite; }
+    .orb .bars span:nth-child(2) { animation-delay: .15s; }
+    .orb .bars span:nth-child(3) { animation-delay: .3s; }
+    .orb .bars span:nth-child(4) { animation-delay: .45s; }
+
+    body[data-status="listening"] .orb::after { opacity: 1; animation: pulse 1.1s ease-in-out infinite; }
+    body[data-status="listening"] .orb::before { border-color: var(--red); box-shadow: 0 0 22px var(--red-glow); }
+    body[data-status="thinking"] .orb .ring { opacity: 1; animation: spin .9s linear infinite; }
+    body[data-status="thinking"] .orb::after { opacity: .8; }
+    body[data-status="speaking"] .orb::after { opacity: 1; }
+    body[data-status="speaking"] .orb .bars { display: flex; }
+
+    @keyframes pulse { 50% { transform: scale(1.25); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes bar { 0%, 100% { height: 4px; } 50% { height: 16px; } }
+
+    .title { display: flex; flex-direction: column; line-height: 1.1; }
+    .title h1 {
+      margin: 0; font-family: var(--font-display); font-size: 22px; letter-spacing: 6px; color: #fff;
+      text-shadow: 0 0 12px var(--red-glow);
+    }
+    .title .status-text {
+      font-family: var(--font-display); font-size: 11px; letter-spacing: 3px; color: var(--red);
+      text-transform: uppercase; margin-top: 4px;
+    }
+    .indicators { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+    .pill {
+      font-size: 13px; letter-spacing: 1px; text-transform: uppercase;
+      border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px;
+      color: var(--muted); display: flex; align-items: center; gap: 7px; background: var(--panel);
+    }
+    .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #444; }
+    .pill.on { color: var(--text); }
+    .pill.on::before { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+    .pill.warn::before { background: var(--amber); }
+    .pill.off::before { background: var(--red); }
+    .icon-btn {
+      background: transparent; border: 1px solid var(--line); color: var(--muted);
+      border-radius: 8px; padding: 5px 10px; cursor: pointer; font-family: var(--font-body); font-size: 13px;
+      letter-spacing: 1px; text-transform: uppercase;
+    }
+    .icon-btn:hover { color: var(--text); border-color: var(--red-dim); }
+
+    /* ------------------------------------------------------------ chat */
+    main { flex: 1; overflow-y: auto; padding: 28px 0 12px; scroll-behavior: smooth; }
+    .chat { max-width: 920px; margin: 0 auto; padding: 0 24px; display: flex; flex-direction: column; gap: 16px; }
+    .empty {
+      text-align: center; color: var(--muted); margin-top: 12vh; font-family: var(--font-display);
+      letter-spacing: 4px; font-size: 13px;
+    }
+    .empty b { display: block; font-size: 30px; color: #fff; letter-spacing: 10px; margin-bottom: 10px; text-shadow: 0 0 20px var(--red-glow); }
+    .msg { display: flex; flex-direction: column; max-width: 78%; animation: rise .25s ease-out; }
+    .msg.user { align-self: flex-end; align-items: flex-end; }
+    .msg.assistant { align-self: flex-start; }
+    @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+    .meta { font-size: 12px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin: 0 6px 5px; }
+    .meta .src { color: var(--red); margin-left: 6px; }
+    .bubble {
+      padding: 12px 16px; border-radius: 14px; line-height: 1.45; word-wrap: break-word; overflow-wrap: anywhere;
+    }
+    .user .bubble {
+      background: linear-gradient(135deg, #3a0d0d, #240808);
+      border: 1px solid #5a1515; border-bottom-right-radius: 4px;
+    }
+    .assistant .bubble {
+      background: var(--panel-2); border: 1px solid var(--line);
+      border-left: 3px solid var(--red); border-bottom-left-radius: 4px;
+    }
+    .bubble code {
+      font-family: var(--font-mono); font-size: 14px; background: #000; border: 1px solid var(--line);
+      padding: 1px 5px; border-radius: 4px;
+    }
+    .bubble pre {
+      background: #000; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto;
+      margin: 8px 0;
+    }
+    .bubble pre code { border: 0; padding: 0; background: none; }
+    .cursor::after { content: "▍"; color: var(--red); animation: blink 1s steps(1) infinite; margin-left: 2px; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    details.debug { margin: 6px 6px 0; font-size: 13px; color: var(--muted); }
+    details.debug summary { cursor: pointer; letter-spacing: 1.5px; text-transform: uppercase; list-style: none; }
+    details.debug summary::-webkit-details-marker { display: none; }
+    details.debug summary::before { content: "▸ "; color: var(--red); }
+    details.debug[open] summary::before { content: "▾ "; }
+    .debug-body {
+      margin-top: 6px; background: #08080a; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+      font-family: var(--font-mono); font-size: 12px; line-height: 1.5; max-height: 280px; overflow: auto;
+    }
+    .debug-body h4 { margin: 8px 0 4px; font-family: var(--font-display); font-size: 10px; letter-spacing: 2px; color: var(--red); }
+    .debug-body h4:first-child { margin-top: 0; }
+    .debug-body .item { padding: 3px 0; border-bottom: 1px dashed #1c1c22; color: #c9c9d2; }
+    .debug-body .dist { color: var(--amber); }
+
+    /* -------------------------------------------------------- composer */
+    footer { border-top: 1px solid var(--line); background: rgba(8, 8, 10, 0.95); padding: 14px 24px 18px; flex-shrink: 0; }
+    .composer { max-width: 920px; margin: 0 auto; display: flex; gap: 10px; align-items: flex-end; }
+    textarea {
+      flex: 1; resize: none; min-height: 48px; max-height: 180px; padding: 13px 16px;
+      background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px;
+      font-family: var(--font-body); font-size: 17px; outline: none;
+    }
+    textarea:focus { border-color: var(--red-dim); box-shadow: 0 0 0 3px rgba(255, 43, 43, 0.08); }
+    .btn {
+      height: 48px; min-width: 48px; padding: 0 16px; border-radius: 12px; cursor: pointer;
+      border: 1px solid var(--red-dim); background: #1a0606; color: #fff;
+      font-family: var(--font-display); font-size: 12px; letter-spacing: 2px; display: grid; place-items: center;
+      user-select: none; -webkit-user-select: none; touch-action: none;
+    }
+    .btn:hover { background: #2a0909; }
+    .btn.primary { background: var(--red); border-color: var(--red); }
+    .btn.primary:hover { filter: brightness(1.1); }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .btn.active { background: var(--red); box-shadow: 0 0 20px var(--red-glow); }
+    .btn svg { width: 20px; height: 20px; fill: currentColor; }
+    .hint { max-width: 920px; margin: 8px auto 0; font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+
+    main::-webkit-scrollbar, .debug-body::-webkit-scrollbar { width: 8px; }
+    main::-webkit-scrollbar-thumb, .debug-body::-webkit-scrollbar-thumb { background: #222; border-radius: 4px; }
+
+    @media (max-width: 640px) {
+      header { padding: 12px 16px; flex-wrap: wrap; }
+      .indicators { width: 100%; justify-content: flex-start; }
+      .chat, footer { padding-left: 16px; padding-right: 16px; }
+      .msg { max-width: 92%; }
+    }
+  </style>
+</head>
+<body data-status="idle">
+  <header>
+    <div class="orb" aria-hidden="true">
+      <div class="ring"></div>
+      <div class="bars"><span></span><span></span><span></span><span></span></div>
+    </div>
+    <div class="title">
+      <h1 id="name">JARVIS</h1>
+      <div class="status-text" id="statusText">Connecting…</div>
+    </div>
+    <div class="indicators">
+      <span class="pill" id="pillLink">Link</span>
+      <span class="pill" id="pillBrain">Brain</span>
+      <span class="pill" id="pillVoice">Voice</span>
+      <span class="pill" id="pillDiscord">Discord</span>
+      <span class="pill" id="pillMemory">Memory</span>
+      <button class="icon-btn" id="clearBtn" title="Start a fresh conversation thread (long-term memory is kept)">New thread</button>
+    </div>
+  </header>
+
+  <main id="scroller">
+    <div class="chat" id="chat">
+      <div class="empty" id="empty"><b>JARVIS</b>AT YOUR SERVICE</div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="composer">
+      <textarea id="input" rows="1" placeholder="Message JARVIS…" autocomplete="off"></textarea>
+      <button class="btn" id="pttBtn" title="Hold to talk">
+        <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2z"/></svg>
+      </button>
+      <button class="btn" id="stopBtn" title="Stop speaking">
+        <svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
+      </button>
+      <button class="btn primary" id="sendBtn">SEND</button>
+    </div>
+    <div class="hint" id="hint">Enter to send · Shift+Enter for a new line · Hold the mic button (or Ctrl+Space) to talk</div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

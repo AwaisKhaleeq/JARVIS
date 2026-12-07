@@ -16,7 +16,7 @@ Most "AI assistant" demos are a chat box wrapped around one LLM call. They break
 
 | The real-world problem | What usually happens | What JARVIS does |
 |---|---|---|
-| **Latency.** A voice assistant that takes 3+ seconds to start speaking feels broken. | Record, transcribe, think, synthesise, one after the other. | Streams the whole turn through **Gemini Live**. The first spoken word arrives in **~1.1 s**, and you can talk over it. |
+| **Latency.** A voice assistant that takes 3+ seconds to start speaking feels broken. | Record, transcribe, think, synthesise, one after the other. | Streams the whole turn through **Gemini Live**. The first spoken word arrives in **~0.85 s**, and you can talk over it. |
 | **Outages and free-tier quotas.** Free LLM APIs regularly return 429/503. | The request hangs or fails. | A **model fallback chain** rests a failing model and moves on. During a real Gemini outage, replies dropped from **47–120 s to a median of ~2.1 s**. |
 | **Acting on a guess.** LLMs say "Done!" when nothing happened, or send the email you only mentioned. | The action runs on the model's word. | **Code-enforced confirmation.** Risky tools run only after a *separate* "yes" from you, with exactly the details you were shown. "Waiting for confirmation" is reported as *not done*. |
 | **Token cost and tool confusion.** Sending 100+ tool schemas on every turn costs ~10k tokens and confuses the model. | Every tool on every request. | **Per-message tool selection**: ~900 tokens instead of ~10,000 for a Spotify question, and the right tool was picked **8/8 times vs 7/8**. |
